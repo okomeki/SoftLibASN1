@@ -24,6 +24,7 @@ import net.siisise.bind.format.TypeFallFormat;
 import net.siisise.lang.Binary16;
 
 /**
+ * GSER LDAP向けの転送構文.
  * RFC 3641
  * RFC 3642
  * 仮対応.

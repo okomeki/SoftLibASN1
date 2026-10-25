@@ -16,6 +16,7 @@
 package net.siisise.iso.asn1.tag;
 
 import java.math.BigInteger;
+import net.siisise.bind.Rebind;
 import net.siisise.bind.format.TypeFormat;
 import net.siisise.io.Input;
 import net.siisise.iso.asn1.ASN1Cls;
@@ -97,6 +98,10 @@ public class ASN1Prefixed<T extends ASN1Tag> extends ASN1StructMap<T> {
     public ASN1Prefixed(int tag, T asn) {
         this(BigInteger.valueOf(tag), asn);
     }
+    
+    public ASN1Prefixed(int tag, Object asn) {
+        this(BigInteger.valueOf(tag), (T)Rebind.valueOf(asn, new ASN1Convert()));
+    }
 
     /**
      * とりあえずEXPLICIT専用なのでfalse
@@ -157,7 +162,6 @@ public class ASN1Prefixed<T extends ASN1Tag> extends ASN1StructMap<T> {
 
     @Override
     public Element encodeXML(Document doc) {
-        ASN1Tag in = base;
         Element x;
         if ( implicit ) { // IMPLICIT
             x = doc.createElement("IMPLICIT");

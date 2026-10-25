@@ -42,7 +42,7 @@ import net.siisise.lang.Bin;
  * 文字列は型情報があればそれにあわせ、UTF-8出力を標準にする。
  * OBJECTIDENTIFIER を CharSequence に割り振る.
  * SEQUENCEはList、Mapどちらからでも基本的に変換可能。型情報はまだ持っていないのでMapのkeyは捨てる。
- * 
+ *
  */
 public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<byte[]> {
 
@@ -88,7 +88,6 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
 //        byte[] body = obj.encodeBody();
 //        return encodeUniversal(obj, body);
 //    }
-
     /**
      * ASN1 Object をDER変換する.
      *
@@ -111,7 +110,8 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
      * DER をまとめる.
      * タグ, length, 本体 をまとめる
      * class 0:UNIVERSAL
-     * @param asn1 型 0 ～ 
+     *
+     * @param asn1 型 0 ～
      * @param contents DER符号化済み値
      * @return DER符号化
      */
@@ -121,17 +121,19 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
         pac.write(contents);
         return pac.toByteArray();
     }
-/*
+
+    /*
     byte[] encodeUniversal(ASN1Cls cls, boolean struct, BigInteger tag, byte[] contents) {
         Packet pac = encodeLength(contents.length);
         pac.backWrite(encodeIdentifier(cls, struct, tag));
         pac.write(contents);
         return pac.toByteArray();
     }
-*/
+     */
     /**
      * encode identifier octets.
      * class | struct | tag から identifier octets を生成する.
+     *
      * @param obj class struct tagの情報
      * @return identifier octets
      */
@@ -153,7 +155,7 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
     private byte[] encodeTagNo(BigInteger tagId) {
         int bitLen = tagId.bitLength();
         byte[] tagNo;
-        if ( bitLen <= 5 && tagId.intValue() < 31) { // 0 - 30
+        if (bitLen <= 5 && tagId.intValue() < 31) { // 0 - 30
             tagNo = new byte[1];
             tagNo[0] = (byte) tagId.intValue();
         } else {
@@ -205,8 +207,8 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
         }
         if (num instanceof BigInteger) {
             return encodeUniversal(ASN1.INTEGER, ((BigInteger) num).toByteArray());
-        } else if (num instanceof BigDecimal ) {
-            return encodeUniversal(ASN1.REAL, encodeDecimalBody((BigDecimal)num));
+        } else if (num instanceof BigDecimal) {
+            return encodeUniversal(ASN1.REAL, encodeDecimalBody((BigDecimal) num));
         } else if (num instanceof Double || num instanceof Float) {
             return encodeUniversal(ASN1.REAL, encodeDoubleBody(num.doubleValue()));
         }
@@ -215,17 +217,17 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
 
     static final BigInteger TEN = BigInteger.valueOf(10);
     static final int NR3HEAD = 0x03;
-    
+
     public byte[] encodeDecimalBody(BigDecimal val) {
-        
-        if ( val.signum() == 0 ) {
+
+        if (val.signum() == 0) {
             return new byte[0];
         }
-        
+
         // unscaledValue * 10^-scale
         int scale = val.scale(); // + 小数点以下の桁数
         BigInteger us = val.unscaledValue();
-        while ( us.mod(TEN).compareTo(BigInteger.ZERO) == 0 ) {
+        while (us.mod(TEN).compareTo(BigInteger.ZERO) == 0) {
             scale--;
             us = us.divide(TEN);
         }
@@ -233,12 +235,12 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
         m.append(us.toString());
         //int nl = n.length();
         m.append(".E");
-        if ( scale == 0 ) {
+        if (scale == 0) {
             m.append("+0");
         } else {
             m.append(Integer.toString(scale));
         }
-        
+
         Packet pac = new PacketA();
         pac.write(NR3HEAD); // 0000 0011
         pac.write(m.toString().getBytes(StandardCharsets.ISO_8859_1));
@@ -253,6 +255,7 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
     /**
      * Double型の精度で IEEE754 format から ASN.1 DER 2進数表記に変換する.
      * F = 0
+     *
      * @param v
      * @return ASN.1 REAL型
      */
@@ -289,7 +292,7 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
                 break;
         }
         // 指数位置の変換
-        while ( (m & 1) == 0) {
+        while ((m & 1) == 0) {
             m >>>= 1;
             exp++;
         }
@@ -300,7 +303,7 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
         if (exp < -128 || 127 < exp) { // exp 2バイトコース
             b0 |= 0x01;
             pac.write(b0);
-            pac.write(Bin.toByte((short)exp));
+            pac.write(Bin.toByte((short) exp));
         } else { // 1バイトコース
             pac.write(b0);
             pac.write(exp);
@@ -325,6 +328,7 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
      * X.680 3.8.7 ビット列. (仮)
      * X.690 8.6 bitstring値の符号化.
      * 末尾はbit8 (上側)から埋める.
+     *
      * @param bits BigBitPacket
      * @return DER BITSTRING
      */
@@ -332,10 +336,10 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
     public byte[] bitArrayFormat(BitPacket bits) {
 //        BITSTRING bit = new BITSTRING(bits);
         long bitlen = bits.bitLength();
-        int nbitlen = (int)(-(bitlen % 8)) & 7;
+        int nbitlen = (int) (-(bitlen % 8)) & 7;
         bits.backWrite((int) nbitlen); // 未使用ビット
-        if ( nbitlen > 0 ) { // ビット位置補正とPadding
-            int nbit = bits.backReadInt((int)(bitlen % 8));
+        if (nbitlen > 0) { // ビット位置補正とPadding
+            int nbit = bits.backReadInt((int) (bitlen % 8));
             nbit <<= nbitlen;
             bits.write(nbit);
         }
@@ -343,8 +347,7 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
     }
 
     /**
-     * UTF8String にしてみる
-     * X.680 3.8.9 3.8.10 3.8.11 3.8.12 3.8.13
+     * UTF8String にしてみる X.680 3.8.9 3.8.10 3.8.11 3.8.12 3.8.13
      *
      * @param str string
      * @return DER UTF8String
@@ -357,15 +360,16 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
     /**
      * ASN1String で型情報を変換可能にしておく.
      * OBJECTIDENTIFIERを区別する.
+     *
      * @param seq ASN1String または その他のCharSequence
      * @return ASN1String または OBJECTIDENTIFIER
      */
     @Override
     public byte[] stringFormat(CharSequence seq) {
-        if ( seq instanceof ASN1String ) {
+        if (seq instanceof ASN1String) {
             // 汎用
-            ASN1String v = (ASN1String)seq;
-            return encodeDER((ASN1Tag)seq, v.encodeBody());
+            ASN1String v = (ASN1String) seq;
+            return encodeDER((ASN1Tag) seq, v.encodeBody());
         } else {
             return stringFormat(seq.toString());
         }
@@ -373,15 +377,16 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
 
     /**
      * URI処理.
+     *
      * @param uri URI3986ではないので注意
-     * @return 
+     * @return
      */
     @Override
     public byte[] uriFormat(URI uri) {
         String scheme = uri.getScheme();
         if ("urn".equals(scheme)) {
             String u = uri.toString();
-            if ( u.startsWith("urn:oid:")) {
+            if (u.startsWith("urn:oid:")) {
                 return oidFormat(u.substring(8));
             }
         }
@@ -390,13 +395,14 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
 
     /**
      * OBJECTIDENTIFIER の組み立て.
-     * @param oid
+     *
+     * @param oid OBJECTIDENTIFIER text
      * @return OIDのDER形式出力
      */
     private byte[] oidFormat(String oid) {
         List<String> list = Arrays.asList(oid.split("\\."));
         Packet pac = new PacketA();
-        pac.write( (byte) (Integer.parseInt(list.get(0)) * 40 + Integer.parseInt(list.get(1))));
+        pac.write((byte) (Integer.parseInt(list.get(0)) * 40 + Integer.parseInt(list.get(1))));
         for (int n = 2; n < list.size(); n++) {
             pac.write(encodeOid(list.get(n)));
         }
@@ -428,15 +434,15 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
         if (map instanceof CHOICE) {
             return enumFormat(map);
         }
-        for ( Object o : map.values() ) {
+        for (Object o : map.values()) {
             pac.write(Rebind.valueOf(o, this));
         }
-        if ( !(map instanceof ASN1Tag) ) { // SEQUENCE Tag
+        if (!(map instanceof ASN1Tag)) { // SEQUENCE Tag
             map = new SEQUENCEMap();
         }
-        return encodeDER((ASN1Tag)map, pac.toByteArray());
+        return encodeDER((ASN1Tag) map, pac.toByteArray());
     }
-    
+
     /**
      * SEQUENCE / SEQUENCE OF
      *
@@ -446,18 +452,19 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
     @Override
     public byte[] listFormat(List list) {
         Packet pac = new PacketA();
-        for ( Object o : list ) {
+        for (Object o : list) {
             pac.write(Rebind.valueOf(o, this));
         }
-        if ( !(list instanceof ASN1Tag) ) {
+        if (!(list instanceof ASN1Tag)) {
             list = new SEQUENCEList();
         }
-        return encodeDER((ASN1Tag)list, pac.toByteArray());
+        return encodeDER((ASN1Tag) list, pac.toByteArray());
     }
 
     /**
      * SET / SET OF.
      * DERではソートされる
+     *
      * @param set Set系 collection
      * @return SET
      */
@@ -465,40 +472,55 @@ public class ASN1DERFormat extends TypeFallFormat<byte[]> implements TypeBind<by
     public byte[] setFormat(Set set) {
         ASN1Convert cnv = new ASN1Convert();
         SEQUENCEList<ASN1Tag> seq = SEQUENCEList.SET();
-        
-        for ( Object o : set ) {
+
+        for (Object o : set) {
             seq.add(Rebind.valueOf(o, cnv));
-//            pac.write(Rebind.valueOf(o, this));
         }
         Collections.sort(seq);
         Packet pac = new PacketA();
-        for ( ASN1Tag t : seq ) {
-            pac.write((byte[])t.rebind(this));
+        for (ASN1Tag t : seq) {
+            pac.write((byte[]) t.rebind(this));
         }
         return encodeDER(seq, pac.toByteArray());
     }
-    
+
     /**
      * SEQUENCE
      *
-     * @param col
+     * @param col collection
      */
     @Override
     public byte[] collectionFormat(Collection col) {
-        if ( col instanceof List) {
+        if (col instanceof List) {
             return listFormat((List) col);
-        } else if ( col instanceof Set) {
-            return setFormat((Set)col);
+        } else if (col instanceof Set) {
+            return setFormat((Set) col);
         }
         return listFormat(new ArrayList(col));
     }
 
+    /**
+     * EXPLICIT
+     *
+     * @param cls
+     * @param tag
+     * @param v
+     * @return
+     */
     @Override
     public byte[] explicit(int cls, int tag, byte[] v) {
         SEQUENCEList<ASN1Tag> seq = new SEQUENCEList(ASN1Cls.valueOf(cls), tag);
         return encodeDER(seq, v);
     }
 
+    /**
+     * IMPLICIT
+     *
+     * @param cls
+     * @param tag
+     * @param v
+     * @return
+     */
     @Override
     public byte[] implicit(int cls, int tag, byte[] v) {
         // 差し替え

@@ -32,15 +32,27 @@ public class INTEGER extends ASN1Object<BigInteger> {
 
     private BigInteger val;
 
+    /**
+     * ASN.1 INTEGERの作成.
+     * 値なし
+     */
     public INTEGER() {
         super(ASN1.INTEGER);
     }
 
+    /**
+     * ASN.1 INTEGERの作成.
+     * @param v 整数値
+     */
     public INTEGER(BigInteger v) {
         super(ASN1.INTEGER);
         val = v;
     }
 
+    /**
+     * ASN.1 INTEGERの作成.
+     * @param v 整数値
+     */
     public INTEGER(long v) {
         super(ASN1.INTEGER);
         val = BigInteger.valueOf(v);
