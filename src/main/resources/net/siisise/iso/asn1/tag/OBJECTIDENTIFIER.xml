@@ -159,6 +159,7 @@
                             <key oid="4" name="id-messageDigest"/>
                             <key oid="5" name="id-signingTime"/>
                             <key oid="6" name="id-countersignature"/>
+                            <key oid="14" name="id-ExtensionReq"/>
                             <key oid="16" name="smime">
                                 <key oid="0" name="modules">
                                     <key oid="24" name="cms-2004"/>
@@ -354,6 +355,13 @@
         </key>
     </key>
     <key oid="2" name="joint-iso-itu-t">
+        <key oid="1" name="asn1">
+            <key oid="0" name="specification">
+                <key oid="1" name="characterStrings">
+                    <key oid="1" name="printableString"/>
+                </key>
+            </key>
+        </key>
         <key oid="2" name="member-body">
             <key oid="840" name="us">
                 <key oid="10040" name="x9cm">

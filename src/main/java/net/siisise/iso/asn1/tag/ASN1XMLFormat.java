@@ -37,7 +37,7 @@ import org.w3c.dom.Element;
  */
 public class ASN1XMLFormat extends TypeFallFormat<Element> {
 
-    Document doc;
+    private final Document doc;
 
     public ASN1XMLFormat(Document doc) {
         this.doc = doc;
@@ -57,7 +57,7 @@ public class ASN1XMLFormat extends TypeFallFormat<Element> {
     @Override
     public Element booleanFormat(boolean bool) {
         Element tag = doc.createElement(ASN1.BOOLEAN.name());
-        tag.appendChild(doc.createTextNode("" + bool));
+        tag.setTextContent(Boolean.toString(bool));
         return tag;
     }
 

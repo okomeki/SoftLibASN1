@@ -15,7 +15,7 @@
  */
 package net.siisise.iso.asn1;
 
-import java.io.*;
+import java.io.InputStream;
 import java.math.BigInteger;
 import java.util.logging.Level;
 import java.util.logging.Logger;

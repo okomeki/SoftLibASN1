@@ -33,6 +33,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import net.siisise.bind.format.TypeFormat;
 import net.siisise.iso.asn1.ASN1;
 import net.siisise.iso.asn1.ASN1Object;
+import net.siisise.xml.XDocument;
 import net.siisise.xml.XElement;
 import net.siisise.xml.XMLIO;
 import org.w3c.dom.Document;
@@ -118,8 +119,8 @@ public class OBJECTIDENTIFIER extends ASN1Object<String> {
     static {
         InputStream xmlIn = OBJECTIDENTIFIER.class.getResourceAsStream("OBJECTIDENTIFIER.xml");
         try {
-            Document oidNameXml = XMLIO.readXML(xmlIn);
-            XElement rootElement = new XElement(oidNameXml.getDocumentElement());
+            XDocument oidNameXml = new XDocument(XMLIO.readXML(xmlIn));
+            XElement rootElement = oidNameXml.getDocumentElement();
             setKey(root, rootElement);
 
         } catch (SAXException | ParserConfigurationException | IOException ex) {

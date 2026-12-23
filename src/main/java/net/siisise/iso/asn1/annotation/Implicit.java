@@ -22,5 +22,6 @@ import net.siisise.iso.asn1.ASN1Cls;
  */
 public @interface Implicit {
     ASN1Cls cls() default ASN1Cls.CONTEXT_SPECIFIC;
-    int tag();
+    // tag
+    int value();
 }

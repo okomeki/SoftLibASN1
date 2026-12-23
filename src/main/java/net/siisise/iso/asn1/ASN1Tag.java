@@ -18,7 +18,6 @@ package net.siisise.iso.asn1;
 import java.math.BigInteger;
 import net.siisise.bind.format.TypeFormat;
 import net.siisise.io.Input;
-import net.siisise.iso.asn1.tag.ASN1DERFormat;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -125,8 +124,7 @@ public interface ASN1Tag<T> extends java.lang.Comparable<ASN1Tag> {
      */
     @Deprecated
     default byte[] encodeAll() {
-        ASN1DERFormat format = new ASN1DERFormat();
-        return rebind(format);
+        return rebind(ASN1X690.DER);
     }
 
 

@@ -22,6 +22,7 @@ import java.math.BigInteger;
 import net.siisise.block.OverBlock;
 import net.siisise.block.ReadableBlock;
 import net.siisise.io.Input;
+import net.siisise.iso.asn1.tag.ASN1DERFormat;
 import net.siisise.iso.asn1.tag.ASN1Prefixed;
 import net.siisise.iso.asn1.tag.EndOfContent;
 import net.siisise.iso.asn1.tag.OCTETSTRING;
@@ -30,6 +31,8 @@ import net.siisise.iso.asn1.tag.OCTETSTRING;
  *
  */
 public abstract class ASN1X690 {
+
+    public static final ASN1DERFormat DER = new ASN1DERFormat();
 
     /**
      * class 分け
